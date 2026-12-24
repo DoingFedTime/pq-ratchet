@@ -47,7 +47,7 @@
 //! ## Performance
 //!
 //! ML-KEM-768 key generation is the expensive part (triggered at each DH ratchet
-//! step). Run `cargo bench` to measure on your hardware. Within-epoch encrypt
+//! step). Within-epoch encrypt
 //! is just HKDF-SHA256. Cheap.
 //!
 //! ## Security

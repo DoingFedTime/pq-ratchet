@@ -12,13 +12,7 @@ homepage = "https://github.com/DoingFedTime/pq-ratchet"
 documentation = "https://docs.rs/pq-ratchet"
 readme = "README.md"
 exclude = [
-    "Dockerfile.test",
-    "docker-compose.adversarial.yml",
-    "run_adversarial_tests.sh",
-    ".dockerignore",
     "/docs",
-    "/.github",
-    "/fuzz",
 ]
 
 [dependencies]
@@ -45,9 +39,3 @@ serde = ["dep:serde"]
 
 [dev-dependencies]
 rand = "0.8"
-proptest = "1"
-criterion = { version = "0.5", features = ["html_reports"] }
-
-[[bench]]
-name = "ratchet"
-harness = false

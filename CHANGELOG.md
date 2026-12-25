@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.2.2] - 2026-12-25
+
+### Changed
+
+- The published package holds the library source, README, CHANGELOG and license only.
+- Documentation matches the code: the skipped-key limits (1,000 per chain step, 2,000 in total), the serde formats to use, and the imports the usage example needs.
+
 ## [0.2.1] - 2026-11-23
 
 ### Changed

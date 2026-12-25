@@ -92,6 +92,8 @@ assert_eq!(mk_alice.as_bytes(), mk_bob.as_bytes());
 // Authenticate the header as AEAD additional data
 ```
 
+The example uses `rand` 0.8 and `x25519-dalek` 2 (feature `static_secrets`); add both to your own `Cargo.toml`.
+
 ---
 
 ## Header authentication
@@ -101,6 +103,8 @@ Every ratchet message must be authenticated. Pass the header as AEAD additional 
 `Header::decode()` to reconstruct the header from wire bytes:
 
 ```rust
+use pq_ratchet::Header;
+
 let (header, mk) = alice.ratchet_encrypt(&mut rng).unwrap();
 let aad = header.encode();   // authenticate this alongside the ciphertext
 
@@ -132,8 +136,8 @@ Enable the optional `serde` feature for `Serialize`/`Deserialize` on `HybridRatc
 pq-ratchet = { version = "0.2", features = ["serde"] }
 ```
 
-The serde representation is the same binary blob, compatible with any serde format
-that handles byte sequences (bincode, messagepack, etc.).
+The serde representation is the same binary blob. Use a binary format (bincode, postcard,
+messagepack): text formats copy the key bytes into strings that are not wiped on drop.
 
 ---
 
@@ -163,7 +167,8 @@ that handles byte sequences (bincode, messagepack, etc.).
 | Classical DH | X25519 |
 | Root KDF | HKDF-SHA256, 64-byte hybrid IKM |
 | Chain KDF | HKDF-SHA256 with domain-separated labels |
-| Skipped-key cache limit | 1,000 entries |
+| Skipped keys per chain step | 1,000 (`MAX_SKIP`) |
+| Skipped-key cache, all epochs | 2,000 (`MAX_SKIP_TOTAL`) |
 | EK size (in header) | 1,184 bytes |
 | CT size (in header) | 1,088 bytes |
 

@@ -4,7 +4,7 @@ use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum RatchetError {
     /// Returned by `ratchet_encrypt` if the ML-KEM encapsulation step fails.  Not
-    /// reachable with the current RustCrypto `ml-kem` crate  --  kept for
+    /// reachable with the current RustCrypto `ml-kem` crate - kept for
     /// forward-compatibility with ML-KEM implementations that may add key validation.
     #[error("ML-KEM encapsulation failed")]
     EncapFailed,
@@ -23,7 +23,7 @@ pub enum RatchetError {
 
     /// Returned if the ML-KEM ciphertext bytes fail structural validation during
     /// decapsulation.  As with `InvalidPqEk`, not reachable in the current `ml-kem`
-    /// crate  --  reserved for future ML-KEM validation.
+    /// crate - reserved for future ML-KEM validation.
     #[error("Header contains invalid ML-KEM ciphertext")]
     InvalidPqCt,
 
@@ -33,7 +33,7 @@ pub enum RatchetError {
     )]
     TooManySkipped(usize),
 
-    /// The requested message key was not found  --  message is too old or was already decrypted.
+    /// The requested message key was not found - message is too old or was already decrypted.
     #[error("Message key not found  --  message is too old or was already decrypted")]
     MessageKeyNotFound,
 

@@ -1,4 +1,4 @@
-//! HKDF-SHA256 wrappers for the three ratchet KDF layers.
+//! HKDF-SHA256 wrappers for the root and chain KDF steps.
 //!
 //! All info strings are domain-separated and version-tagged so a future
 //! protocol revision can change them without key confusion.
@@ -7,11 +7,11 @@ use hkdf::Hkdf;
 use sha2::Sha256;
 use zeroize::Zeroize;
 
-// Domain-separation labels  --  must never collide across KDF roles.
+// Domain-separation labels - must never collide across KDF roles.
 // The "v1" tag is a protocol version: increment it only when the wire format
 // or KDF construction changes in a way that produces different outputs from
 // the same inputs (e.g. new hash, new IKM layout, new info string structure).
-// Changing the tag is a breaking protocol change  --  all existing sessions become
+// Changing the tag is a breaking protocol change - all existing sessions become
 // incompatible. Do NOT increment for internal refactors that preserve outputs.
 const INFO_ROOT: &[u8] = b"pq-ratchet v1 root";
 const INFO_CHAIN: &[u8] = b"pq-ratchet v1 chain-key";

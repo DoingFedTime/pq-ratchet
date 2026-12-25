@@ -7,8 +7,8 @@
 //! Signal added post-quantum key agreement (PQXDH) in 2023 and announced a
 //! post-quantum ratchet (SPQR) in 2025. This crate follows the epoch idea from
 //! that design in a simpler form: tie an ML-KEM-768 round-trip to each DH
-//! ratchet step so the symmetric chain handles reordering like it always did. An attacker has to break X25519 AND ML-KEM-768 to touch
-//! any session key.
+//! ratchet step so the symmetric chain handles reordering like it always did.
+//! An attacker has to break X25519 AND ML-KEM-768 to touch any session key.
 //!
 //! ## What you get
 //!
@@ -47,8 +47,7 @@
 //! ## Performance
 //!
 //! ML-KEM-768 key generation is the expensive part (triggered at each DH ratchet
-//! step). Within-epoch encrypt
-//! is just HKDF-SHA256. Cheap.
+//! step). Within-epoch encrypt is just HKDF-SHA256. Cheap.
 //!
 //! ## Security
 //!

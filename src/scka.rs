@@ -70,7 +70,7 @@ pub struct PqCt(pub [u8; PQ_CT_LEN]);
 /// Tracks the current keypair and any outgoing CT waiting to be delivered.
 /// PQ shared-secrets are consumed immediately inside DHRatchet and never persist here.
 pub struct SckaState {
-    /// ML-KEM private key for the current epoch  --  used to decapsulate the
+    /// ML-KEM private key for the current epoch - used to decapsulate the
     /// peer's CT (their response to our announced EK).
     our_dk: DK768,
 
@@ -201,7 +201,7 @@ fn ek_to_bytes(ek: &EK768) -> [u8; PQ_EK_LEN] {
 
 /// Deserialise an EK from a fixed-size byte array via [`EncodedSizeUser::from_bytes`].
 fn ek_from_bytes(bytes: &[u8; PQ_EK_LEN]) -> Option<EK768> {
-    // Array<T, U>: TryFrom<&[T]>  --  verifies length at runtime.
+    // Array<T, U>: TryFrom<&[T]> - verifies length at runtime.
     let arr = Encoded::<EK768>::try_from(bytes.as_slice()).ok()?;
     Some(EK768::from_bytes(&arr))
 }

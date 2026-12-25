@@ -37,7 +37,7 @@ pub const MAX_SKIP_TOTAL: usize = 2_000;
 /// Per-message header transmitted alongside each ciphertext.
 ///
 /// Callers are responsible for authenticating this header (e.g. AEAD additional
-/// data)  --  this crate derives keys only, it does not encrypt.
+/// data) - this crate derives keys only, it does not encrypt.
 ///
 /// Fields are not publicly settable to prevent construction of invalid headers.
 /// Use [`Header::new`] to create a header, or read fields through the accessor
@@ -53,7 +53,7 @@ pub struct Header {
     /// Sender's current ML-KEM-768 encapsulation key.
     /// Receiver encapsulates to this and returns a ciphertext in their next header.
     pub(crate) pq_ek: Option<PqEk>,
-    /// ML-KEM-768 ciphertext  --  the sender's encapsulation response to the receiver's
+    /// ML-KEM-768 ciphertext - the sender's encapsulation response to the receiver's
     /// most recently seen EK.  Receiver decapsulates to obtain the PQ shared-secret.
     pub(crate) pq_ct: Option<PqCt>,
 }
@@ -221,8 +221,9 @@ impl Header {
 
 /// Hybrid Double Ratchet session state.
 ///
-/// Holds all key material for one end of a conversation.  Zeroes all secret
-/// fields on drop via [`ZeroizeOnDrop`] and manual [`Drop`].
+/// Holds all key material for one end of a conversation. A manual [`Drop`] wipes the
+/// root, chain and skipped keys; the DH secret and the ML-KEM decapsulation key are
+/// wiped by their own crates (`zeroize` feature).
 pub struct HybridRatchet {
     // ── DH ratchet ───────────────────────────────────────────────────────────
     dh_sk: StaticSecret,            // our current DH private key
@@ -244,7 +245,7 @@ pub struct HybridRatchet {
     ///
     /// Values are wrapped in `Zeroizing` so they are explicitly zeroed when
     /// removed or when the map is dropped.  The map is pre-allocated at
-    /// `MAX_SKIP_TOTAL` capacity on construction so it never reallocates  -- 
+    /// `MAX_SKIP_TOTAL` capacity on construction so it never reallocates,
     /// preventing freed backing memory from retaining plaintext key material.
     skipped: HashMap<([u8; 32], u32), Zeroizing<[u8; 32]>>,
 
@@ -279,9 +280,9 @@ impl HybridRatchet {
     /// initial sending chain key.  The result can call `ratchet_encrypt` immediately.
     ///
     /// # Arguments
-    /// * `shared_secret`  --  32-byte pre-shared secret from the key agreement phase
+    /// * `shared_secret` - 32-byte pre-shared secret from the key agreement phase
     ///   (e.g. the output of PQXDH or X3DH).
-    /// * `peer_dh_pk`     --  peer's X25519 ratchet public key (from their prekey bundle).
+    /// * `peer_dh_pk`    - peer's X25519 ratchet public key (from their prekey bundle).
     pub fn init_sender(
         shared_secret: &[u8; 32],
         peer_dh_pk: &[u8; 32],
@@ -318,8 +319,8 @@ impl HybridRatchet {
     /// incoming message to derive both the receiving and sending chain keys.
     ///
     /// # Arguments
-    /// * `shared_secret`  --  32-byte pre-shared secret (same as sender's).
-    /// * `our_dh_sk`      --  our X25519 ratchet secret key (the one whose public key
+    /// * `shared_secret` - 32-byte pre-shared secret (same as sender's).
+    /// * `our_dh_sk`     - our X25519 ratchet secret key (the one whose public key
     ///   was shared with the sender in the prekey bundle).
     pub fn init_receiver(
         shared_secret: &[u8; 32],
@@ -349,7 +350,7 @@ impl HybridRatchet {
     /// Returns raw bytes.  X25519 public keys are conventionally exchanged as
     /// byte arrays; use [`x25519_dalek::PublicKey::from`] to convert if needed.
     /// The PQ equivalent, [`our_pq_ek`](Self::our_pq_ek), returns a typed
-    /// [`PqEk`] wrapper instead  --  the difference is intentional since ML-KEM
+    /// [`PqEk`] wrapper instead - the difference is intentional since ML-KEM
     /// keys are less commonly manipulated as raw bytes.
     pub fn our_dh_pk(&self) -> [u8; 32] {
         *self.dh_pk.as_bytes()
@@ -416,12 +417,12 @@ impl HybridRatchet {
     ///
     /// The `rng` parameter is only consumed when the incoming header carries a new
     /// DH public key (triggering a full DH ratchet step with ML-KEM encapsulation).
-    /// For within-epoch messages  --  including cache hits from out-of-order delivery  -- 
+    /// For within-epoch messages, including cache hits from out-of-order delivery,
     /// the RNG is untouched.
     ///
     /// **Implicit key confirmation**: successful AEAD decryption by the caller
     /// serves as the only confirmation that both parties derived matching keys.
-    /// There is no explicit key confirmation step  --  this matches Signal's design.
+    /// There is no explicit key confirmation step - this matches Signal's design.
     ///
     /// # Errors
     /// - [`RatchetError::TooManySkipped`] if the out-of-order cache would overflow.
@@ -484,7 +485,7 @@ impl HybridRatchet {
         header: &Header,
         rng: &mut impl CryptoRngCore,
     ) -> Result<(), RatchetError> {
-        // ── All fallible and panicking operations  --  state is NOT modified yet ─
+        // ── All fallible and panicking operations - state is NOT modified yet ─
         // Any error or panic leaves the session completely intact.
 
         // PQ receiving: decapsulate the CT the peer sent for our current EK.
@@ -506,11 +507,11 @@ impl HybridRatchet {
         // epoch so it is not silently dropped when we rotate the SCKA state.
         let ct_to_carry = opt_pending_ct.or_else(|| self.scka.pending_ct_ref().cloned());
 
-        // Generate new DH keypair  --  random_from_rng is allowed to panic.
+        // Generate new DH keypair - random_from_rng is allowed to panic.
         let new_dh_sk = StaticSecret::random_from_rng(&mut *rng);
         let new_dh_pk = PublicKey::from(&new_dh_sk);
 
-        // Rotate to a fresh ML-KEM epoch  --  MlKem768::generate is allowed to panic.
+        // Rotate to a fresh ML-KEM epoch - MlKem768::generate is allowed to panic.
         let mut new_scka = SckaState::new(rng);
         if let Some(ct) = ct_to_carry {
             new_scka.set_pending_ct(ct);
@@ -527,7 +528,7 @@ impl HybridRatchet {
         let dh_send = new_dh_sk.diffie_hellman(&peer_pk);
         let (rk2, cks) = kdf_rk(&rk1, dh_send.as_bytes(), &pq_send);
 
-        // Commit atomically  --  session is fully consistent after this block.
+        // Commit atomically - session is fully consistent after this block.
         self.pn = self.ns;
         self.ns = 0;
         self.nr = 0;
@@ -583,7 +584,7 @@ impl HybridRatchet {
     ///
     /// The format is a versioned binary blob (v1).  Deserialize with
     /// [`from_bytes`](Self::from_bytes).  Callers are responsible for encrypting
-    /// this blob at rest  --  it contains all secret key material.
+    /// this blob at rest - it contains all secret key material.
     ///
     /// Binary layout (little-endian integers):
     /// ```text
@@ -600,7 +601,7 @@ impl HybridRatchet {
     /// or this crate changes the binary layout, ALL persisted sessions become
     /// unrecoverable with `from_bytes` returning an error on unknown versions.
     /// Re-key all sessions before upgrading the crate.  Treat persisted blobs
-    /// as opaque  --  do not rely on their internal structure across crate versions.
+    /// as opaque - do not rely on their internal structure across crate versions.
     pub fn to_bytes(&self) -> Zeroizing<Vec<u8>> {
         let n_skip = self.skipped.len();
         let mut buf: Vec<u8> = Vec::with_capacity(
@@ -804,7 +805,7 @@ impl fmt::Debug for HybridRatchet {
 ///
 /// The `Serialize` impl calls `to_bytes()` and passes the raw key material to
 /// the serializer.  With text-based formats (JSON, YAML, TOML) the serializer
-/// base64-encodes the bytes into a `String` that is **not** zeroed on drop  -- 
+/// base64-encodes the bytes into a `String` that is **not** zeroed on drop,
 /// key material may linger in heap memory.  Only use binary serializers
 /// (bincode, postcard, messagepack) and encrypt the result immediately at rest.
 #[cfg(feature = "serde")]

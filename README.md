@@ -2,10 +2,7 @@
 
 # pq-ratchet
 
-[![Crates.io](https://img.shields.io/crates/v/pq-ratchet)](https://crates.io/crates/pq-ratchet)
-[![docs.rs](https://img.shields.io/docsrs/pq-ratchet)](https://docs.rs/pq-ratchet)
-[![MSRV](https://img.shields.io/badge/MSRV-1.82-informational)](https://blog.rust-lang.org/2024/10/17/Rust-1.82.0.html)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[crates.io](https://crates.io/crates/pq-ratchet) · [docs.rs](https://docs.rs/pq-ratchet) · MSRV 1.82 · GPL-3.0-only
 
 A post-quantum hybrid double ratchet for Rust.
 
